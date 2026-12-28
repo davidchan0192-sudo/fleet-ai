@@ -1,0 +1,35 @@
+{
+  "release": "example-release-1",
+  "rows": [
+    {
+      "entity": "example-b",
+      "measure": "example_share",
+      "scope": null,
+      "period_start": "2030-01-01",
+      "period_end": "2030-06-30",
+      "value": "20",
+      "unit": "percent",
+      "currency": null,
+      "source_url": "https://example.org/report",
+      "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "locator": "table 1",
+      "licence": "Example Licence 1.0",
+      "credit": "Example Office"
+    },
+    {
+      "entity": "example-c",
+      "measure": "example_share",
+      "scope": null,
+      "period_start": "2030-01-01",
+      "period_end": "2030-06-30",
+      "value": "30.6",
+      "unit": "percent",
+      "currency": null,
+      "source_url": "https://example.org/report",
+      "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "locator": "table 1",
+      "licence": "Example Licence 1.0",
+      "credit": "Example Office"
+    }
+  ]
+}

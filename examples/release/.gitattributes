@@ -1,0 +1,3 @@
+# The release profile holds a sha256 over these files, so their line ends must never be rewritten.
+*.jsonl -text
+*.json -text

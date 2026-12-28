@@ -1,0 +1,20 @@
+{
+ "name": "example-funds",
+ "version": "1",
+ "source": {
+  "title": "Example fund statistics, June 2030",
+  "url": "https://statistics.example/funds-june-2030.csv",
+  "licence": "CC BY 4.0",
+  "attribution": "Example Statistics Office",
+  "sha256": "522d4bbbcb3298dd92bf4a7e5ffab2e465ef9f34882f0bd966a20d933c2f56bc"
+ },
+ "identity": {"column": "Fund number", "pattern": "[0-9]{11}", "ignore": " "},
+ "period": {"kind": "date", "column": "Quarter end", "format": "%d/%m/%Y"},
+ "values": [
+  {"measure": "member_accounts", "column": "Members", "numbers": "1,234.5", "not_published": ["*"],
+   "unit": {"fixed": "count", "scale": 1, "stated_in": "Notes, line 3"}},
+  {"measure": "member_benefits", "column": "Benefits", "numbers": "1,234.5",
+   "unit": {"column": "Benefits unit",
+            "known": {"$'000": {"unit": "XYZ", "scale": 1000}, "$m": {"unit": "XYZ", "scale": 1000000}}}}
+ ]
+}

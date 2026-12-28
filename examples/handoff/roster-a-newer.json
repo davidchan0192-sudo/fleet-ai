@@ -1,0 +1,17 @@
+{"profile": {"id": "profile-a", "provider": "claude", "enabled": true, "verified_at": "2030-01-01T09:30:00+00:00"},
+ "bindings": [
+  {"seat": "coordinator", "session": "made-up-a-coordinator", "state": "active", "verified_at": "2030-01-01T09:00:00+00:00", "evidence_ref": "made-up:roster-a"},
+  {"seat": "engineer-1", "session": "made-up-a-engineer-1", "state": "active", "verified_at": "2030-01-01T09:00:00+00:00", "evidence_ref": "made-up:roster-a"},
+  {"seat": "reviewer-1", "session": "made-up-a-reviewer-1-second", "state": "active", "verified_at": "2030-01-01T09:30:00+00:00", "evidence_ref": "made-up:roster-a-newer"},
+  {"seat": "engineer-2", "session": "made-up-a-engineer-2", "state": "active", "verified_at": "2030-01-01T09:00:00+00:00", "evidence_ref": "made-up:roster-a"},
+  {"seat": "reviewer-2", "session": "made-up-a-reviewer-2", "state": "active", "verified_at": "2030-01-01T09:00:00+00:00", "evidence_ref": "made-up:roster-a"},
+  {"seat": "engineer-3", "session": "made-up-a-engineer-3", "state": "active", "verified_at": "2030-01-01T09:00:00+00:00", "evidence_ref": "made-up:roster-a"},
+  {"seat": "reviewer-3", "session": "made-up-a-reviewer-3", "state": "active", "verified_at": "2030-01-01T09:00:00+00:00", "evidence_ref": "made-up:roster-a"},
+  {"seat": "engineer-4", "session": "made-up-a-engineer-4", "state": "active", "verified_at": "2030-01-01T09:00:00+00:00", "evidence_ref": "made-up:roster-a"},
+  {"seat": "reviewer-4", "session": "made-up-a-reviewer-4", "state": "active", "verified_at": "2030-01-01T09:00:00+00:00", "evidence_ref": "made-up:roster-a"},
+  {"seat": "engineer-5", "session": "made-up-a-engineer-5", "state": "active", "verified_at": "2030-01-01T09:00:00+00:00", "evidence_ref": "made-up:roster-a"},
+  {"seat": "reviewer-5", "session": "made-up-a-reviewer-5", "state": "active", "verified_at": "2030-01-01T09:00:00+00:00", "evidence_ref": "made-up:roster-a"},
+  {"seat": "engine", "session": "made-up-a-engine", "state": "active", "verified_at": "2030-01-01T09:00:00+00:00", "evidence_ref": "made-up:roster-a"},
+  {"seat": "team-page", "session": "made-up-a-team-page", "state": "active", "verified_at": "2030-01-01T09:00:00+00:00", "evidence_ref": "made-up:roster-a"},
+  {"seat": "filings", "session": "made-up-a-filings", "state": "active", "verified_at": "2030-01-01T09:00:00+00:00", "evidence_ref": "made-up:roster-a"}
+]}

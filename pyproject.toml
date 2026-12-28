@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fleet-ai"
+version = "0.1.0"
+description = "Small deterministic tools that cut repeated work around AI agents"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+fleet-ai = "fleet_ai.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

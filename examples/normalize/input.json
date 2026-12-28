@@ -1,0 +1,278 @@
+{
+ "note": "Invented data. No real issuer, report, licence or review.",
+ "measures": {
+  "revenue": "currency",
+  "net_result": "currency",
+  "grants": "currency",
+  "staff": "count",
+  "revenue_other": "currency",
+  "grants_late": "currency"
+ },
+ "decisions": [
+  {
+   "id": "d1",
+   "document": "c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1",
+   "report": "report-1",
+   "state": "approved",
+   "facts": {
+    "source_url": {
+     "value": "https://reports.example/2030.pdf",
+     "evidence": "page 2"
+    },
+    "issuer": {
+     "value": "Example Water Board",
+     "evidence": "page 2"
+    },
+    "edition": {
+     "value": "first release",
+     "evidence": "page 2"
+    },
+    "entity": {
+     "value": "example-water-board",
+     "evidence": "page 2"
+    },
+    "scope": {
+     "value": "consolidated",
+     "evidence": "page 9"
+    },
+    "licence": {
+     "value": "CC BY 4.0",
+     "evidence": "page 2",
+     "reuse": "granted"
+    },
+    "basis": {
+     "value": "original",
+     "evidence": "page 9"
+    },
+    "currency": {
+     "value": "AUD",
+     "evidence": "page 9"
+    },
+    "units": {
+     "value": "$'000",
+     "evidence": "page 12, heading",
+     "unit": "currency",
+     "scale": 1000
+    },
+    "notation": {
+     "value": "1,234.5",
+     "evidence": "page 9",
+     "brackets": "negative",
+     "marks": {
+      "\u2013": "zero",
+      "n/a": "not published"
+     }
+    }
+   }
+  },
+  {
+   "id": "d2",
+   "document": "c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1",
+   "state": "approved",
+   "column": "2030",
+   "facts": {
+    "period": {
+     "value": "Year ended 30 June 2030",
+     "evidence": "page 12",
+     "start": "2029-07-01",
+     "end": "2030-06-30"
+    }
+   }
+  },
+  {
+   "id": "d3",
+   "document": "c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1",
+   "state": "approved",
+   "column": "2029 restated",
+   "facts": {
+    "period": {
+     "value": "Year ended 30 June 2029",
+     "evidence": "page 12",
+     "start": "2028-07-01",
+     "end": "2029-06-30"
+    },
+    "basis": {
+     "value": "restated",
+     "evidence": "page 12, heading"
+    }
+   }
+  },
+  {
+   "id": "d4",
+   "document": "c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1",
+   "state": "approved",
+   "cells": [
+    "staff-2030"
+   ],
+   "facts": {
+    "units": {
+     "value": "number",
+     "evidence": "page 12, row label",
+     "unit": "count",
+     "scale": 1
+    }
+   }
+  }
+ ],
+ "cells": [
+  {
+   "id": "revenue-2030",
+   "document": "c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1",
+   "report": "report-1",
+   "page": "12",
+   "table": "t1",
+   "row": "Revenue",
+   "column": "2030",
+   "measure": "revenue",
+   "text": "1,250.50",
+   "review": {
+    "status": "accepted",
+    "ref": "made-up-review-1"
+   }
+  },
+  {
+   "id": "revenue-2029",
+   "document": "c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1",
+   "report": "report-1",
+   "page": "12",
+   "table": "t1",
+   "row": "Revenue",
+   "column": "2029 restated",
+   "measure": "revenue",
+   "text": "1,198",
+   "review": {
+    "status": "accepted",
+    "ref": "made-up-review-1"
+   }
+  },
+  {
+   "id": "result-2030",
+   "document": "c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1",
+   "report": "report-1",
+   "page": "12",
+   "table": "t1",
+   "row": "Net result",
+   "column": "2030",
+   "measure": "net_result",
+   "text": "(75)",
+   "review": {
+    "status": "accepted",
+    "ref": "made-up-review-1"
+   }
+  },
+  {
+   "id": "result-2029",
+   "document": "c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1",
+   "report": "report-1",
+   "page": "12",
+   "table": "t1",
+   "row": "Net result",
+   "column": "2029 restated",
+   "measure": "net_result",
+   "text": "0",
+   "review": {
+    "status": "accepted",
+    "ref": "made-up-review-1"
+   }
+  },
+  {
+   "id": "grants-2030",
+   "document": "c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1",
+   "report": "report-1",
+   "page": "12",
+   "table": "t1",
+   "row": "Grants",
+   "column": "2030",
+   "measure": "grants",
+   "text": "\u2013",
+   "review": {
+    "status": "accepted",
+    "ref": "made-up-review-1"
+   }
+  },
+  {
+   "id": "grants-2029",
+   "document": "c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1",
+   "report": "report-1",
+   "page": "12",
+   "table": "t1",
+   "row": "Grants",
+   "column": "2029 restated",
+   "measure": "grants",
+   "text": "n/a",
+   "review": {
+    "status": "accepted",
+    "ref": "made-up-review-1"
+   }
+  },
+  {
+   "id": "staff-2030",
+   "document": "c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1",
+   "report": "report-1",
+   "page": "12",
+   "table": "t1",
+   "row": "Staff",
+   "column": "2030",
+   "measure": "staff",
+   "text": "84",
+   "review": {
+    "status": "accepted",
+    "ref": "made-up-review-1"
+   },
+   "stated": {
+    "units": "number"
+   }
+  },
+  {
+   "id": "staff-2029",
+   "document": "c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1",
+   "report": "report-1",
+   "page": "12",
+   "table": "t1",
+   "row": "Staff",
+   "column": "2029 restated",
+   "measure": "staff",
+   "text": "80",
+   "review": {
+    "status": "accepted",
+    "ref": "made-up-review-1"
+   },
+   "stated": {
+    "units": "number"
+   }
+  },
+  {
+   "id": "blank-2030",
+   "document": "c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1",
+   "report": "report-1",
+   "page": "12",
+   "table": "t1",
+   "row": "Other income",
+   "column": "2030",
+   "measure": "revenue_other",
+   "text": "",
+   "review": {
+    "status": "accepted",
+    "ref": "made-up-review-1"
+   }
+  },
+  {
+   "id": "late-2030",
+   "document": "c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1c3a1",
+   "report": "report-1",
+   "page": "12",
+   "table": "t1",
+   "row": "Late grants",
+   "column": "2030",
+   "measure": "grants_late",
+   "text": "12",
+   "review": {
+    "status": "accepted",
+    "ref": "made-up-review-1"
+   },
+   "exceptions": {
+    "period": "footnote: nine months only"
+   }
+  }
+ ]
+}

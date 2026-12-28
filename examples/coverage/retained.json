@@ -1,0 +1,164 @@
+{
+ "candidates": [
+  {
+   "id": "batch-1",
+   "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+   "kind": "salvage",
+   "source_ref": "example-report",
+   "generation": "example-gen-2",
+   "denominators": {
+    "revenue": "10faf1c08818ad725ac381a0e32d7132128e593df4749fe9287938d77f412fbb",
+    "staff": "23311f09b406b0b689ede47f97035894022cf77f86bb372f842314d8b2f59a0a"
+   },
+   "figures": [
+    {
+     "subject_ref": "example-a",
+     "target_id": "revenue",
+     "period_end": "2030-06-30",
+     "unit": "USD"
+    },
+    {
+     "subject_ref": "example-a",
+     "target_id": "staff",
+     "period_end": "2030-06-30",
+     "unit": "people"
+    },
+    {
+     "subject_ref": "example-c",
+     "target_id": "revenue",
+     "period_end": "2030-06-30",
+     "unit": "USD"
+    }
+   ]
+  },
+  {
+   "id": "batch-2",
+   "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+   "kind": "salvage",
+   "source_ref": "example-report",
+   "generation": "example-gen-2",
+   "denominators": {
+    "revenue": "10faf1c08818ad725ac381a0e32d7132128e593df4749fe9287938d77f412fbb",
+    "staff": "23311f09b406b0b689ede47f97035894022cf77f86bb372f842314d8b2f59a0a"
+   },
+   "figures": [
+    {
+     "subject_ref": "example-a",
+     "target_id": "revenue",
+     "period_end": "2030-06-30",
+     "unit": "USD"
+    },
+    {
+     "subject_ref": "example-b",
+     "target_id": "revenue",
+     "period_end": "2030-06-30",
+     "unit": "USD"
+    },
+    {
+     "subject_ref": "example-b",
+     "target_id": "staff",
+     "period_end": "2030-06-30",
+     "unit": "thousand people"
+    }
+   ]
+  },
+  {
+   "id": "batch-3",
+   "sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+   "kind": "salvage",
+   "source_ref": "example-report",
+   "generation": "example-gen-1",
+   "denominators": {
+    "cash": "325295d09cc0cab01154bc1b9162365ef449cd89c42c2cb1dfbb86282730e373"
+   },
+   "figures": [
+    {
+     "subject_ref": "example-c",
+     "target_id": "cash",
+     "period_end": "2030-06-30",
+     "unit": "USD"
+    }
+   ]
+  },
+  {
+   "id": "batch-4",
+   "sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+   "kind": "salvage",
+   "source_ref": "example-report",
+   "generation": "example-gen-2",
+   "denominators": {
+    "staff": "23311f09b406b0b689ede47f97035894022cf77f86bb372f842314d8b2f59a0a"
+   },
+   "figures": [
+    {
+     "subject_ref": "example-c",
+     "target_id": "staff",
+     "period_end": "2030-06-30",
+     "unit": "people"
+    }
+   ]
+  },
+  {
+   "id": "batch-5",
+   "sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+   "kind": "salvage",
+   "source_ref": "example-report",
+   "generation": "example-gen-2",
+   "denominators": {
+    "cash": "0000000000000000000000000000000000000000000000000000000000000000"
+   },
+   "figures": [
+    {
+     "subject_ref": "example-b",
+     "target_id": "cash",
+     "period_end": "2030-06-30",
+     "unit": "USD"
+    },
+    {
+     "subject_ref": "example-b",
+     "target_id": "cash",
+     "period_end": null,
+     "unit": "USD"
+    }
+   ]
+  },
+  {
+   "id": "source-1",
+   "sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+   "kind": "new_source",
+   "source_ref": "example-registry",
+   "generation": "example-gen-2",
+   "denominators": {
+    "cash": "325295d09cc0cab01154bc1b9162365ef449cd89c42c2cb1dfbb86282730e373"
+   },
+   "figures": [
+    {
+     "subject_ref": "example-a",
+     "target_id": "cash",
+     "period_end": "2030-06-30",
+     "unit": "USD"
+    },
+    {
+     "subject_ref": "example-c",
+     "target_id": "cash",
+     "period_end": "2030-06-30",
+     "unit": "USD"
+    }
+   ]
+  }
+ ],
+ "reviews": [
+  {
+   "candidate": "batch-1",
+   "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+   "verdict": "PASS",
+   "ref": "review-1"
+  },
+  {
+   "candidate": "batch-2",
+   "sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+   "verdict": "PASS",
+   "ref": "review-2"
+  }
+ ]
+}

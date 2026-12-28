@@ -1,0 +1,22 @@
+{
+  "readers": [
+    {
+      "name": "pages"
+    },
+    {
+      "name": "shares",
+      "measures": [
+        "example_share"
+      ],
+      "after": [
+        "pages"
+      ]
+    },
+    {
+      "name": "counts",
+      "measures": [
+        "example_count"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+schema = 1
+
+[module]
+name = "made-up-shop"
+summary = "Invented for the context example. No real shop, price or person."
+owner = "made-up-owner"
+languages = ["python"]
+platforms = ["any"]
+provenance = ["modules/made-up-shop/NOTES.md"]
+
+[[test.suite]]
+name = "shop"
+run = "python3 -B -m unittest discover -s tests"
+cwd = "."
+platform = "any"

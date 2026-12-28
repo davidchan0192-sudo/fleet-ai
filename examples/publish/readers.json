@@ -1,0 +1,22 @@
+{
+  "readers": [
+    {
+      "name": "pages"
+    },
+    {
+      "name": "summary",
+      "measures": [
+        "example_share"
+      ],
+      "after": [
+        "pages"
+      ]
+    },
+    {
+      "name": "stream",
+      "needs": [
+        "currency"
+      ]
+    }
+  ]
+}

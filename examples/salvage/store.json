@@ -1,0 +1,210 @@
+{
+ "gaps": [
+  {
+   "subject_ref": "example-a",
+   "target_id": "revenue",
+   "period_end": "2030-06-30",
+   "reason": "MISSING"
+  },
+  {
+   "subject_ref": "example-a",
+   "target_id": "staff",
+   "period_end": "2030-06-30",
+   "reason": "MISSING"
+  },
+  {
+   "subject_ref": "example-a",
+   "target_id": "cash",
+   "period_end": "2030-06-30",
+   "reason": "MISSING"
+  },
+  {
+   "subject_ref": "example-b",
+   "target_id": "revenue",
+   "period_end": "2030-06-30",
+   "reason": "MISSING"
+  },
+  {
+   "subject_ref": "example-b",
+   "target_id": "staff",
+   "period_end": "2030-06-30",
+   "reason": "MISSING"
+  },
+  {
+   "subject_ref": "example-b",
+   "target_id": "cash",
+   "period_end": "2030-06-30",
+   "reason": "MISSING"
+  },
+  {
+   "subject_ref": "example-c",
+   "target_id": "revenue",
+   "period_end": "2030-06-30",
+   "reason": "MISSING"
+  },
+  {
+   "subject_ref": "example-c",
+   "target_id": "staff",
+   "period_end": "2030-06-30",
+   "reason": "MISSING"
+  },
+  {
+   "subject_ref": "example-c",
+   "target_id": "cash",
+   "period_end": "2030-06-30",
+   "reason": "MISSING"
+  },
+  {
+   "subject_ref": "example-a",
+   "target_id": "debt",
+   "period_end": "2030-06-30",
+   "reason": "ON_HOLD"
+  },
+  {
+   "subject_ref": "example-b",
+   "target_id": "debt",
+   "period_end": null,
+   "reason": "MISSING"
+  }
+ ],
+ "refused": [
+  "ON_HOLD"
+ ],
+ "candidates": [
+  {
+   "id": "batch-1",
+   "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+   "figures": [
+    {
+     "subject_ref": "example-a",
+     "target_id": "revenue",
+     "period_end": "2030-06-30"
+    },
+    {
+     "subject_ref": "example-a",
+     "target_id": "staff",
+     "period_end": "2030-06-30"
+    },
+    {
+     "subject_ref": "example-b",
+     "target_id": "revenue",
+     "period_end": "2030-06-30"
+    }
+   ]
+  },
+  {
+   "id": "batch-2",
+   "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+   "figures": [
+    {
+     "subject_ref": "example-b",
+     "target_id": "revenue",
+     "period_end": "2030-06-30"
+    },
+    {
+     "subject_ref": "example-b",
+     "target_id": "staff",
+     "period_end": "2030-06-30"
+    }
+   ]
+  },
+  {
+   "id": "batch-3",
+   "sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+   "figures": [
+    {
+     "subject_ref": "example-c",
+     "target_id": "revenue",
+     "period_end": "2030-06-30"
+    }
+   ]
+  },
+  {
+   "id": "batch-4",
+   "sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+   "figures": [
+    {
+     "subject_ref": "example-a",
+     "target_id": "cash",
+     "period_end": "2030-06-30"
+    }
+   ]
+  },
+  {
+   "id": "batch-5",
+   "sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+   "figures": [
+    {
+     "subject_ref": "example-a",
+     "target_id": "debt",
+     "period_end": "2030-06-30"
+    }
+   ]
+  },
+  {
+   "id": "batch-6",
+   "sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+   "figures": [
+    {
+     "subject_ref": "example-b",
+     "target_id": "cash",
+     "period_end": "2030-06-30"
+    }
+   ]
+  },
+  {
+   "id": "batch-7",
+   "sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+   "figures": [
+    {
+     "subject_ref": "example-c",
+     "target_id": "staff",
+     "period_end": "2030-06-30"
+    }
+   ]
+  }
+ ],
+ "reviews": [
+  {
+   "candidate": "batch-1",
+   "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+   "verdict": "PASS",
+   "ref": "review-1"
+  },
+  {
+   "candidate": "batch-6",
+   "sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+   "verdict": "FAIL",
+   "ref": "review-6"
+  }
+ ],
+ "claims": [
+  {
+   "owner": "example-team",
+   "state": "open",
+   "candidate": "batch-7"
+  }
+ ],
+ "live": {
+  "release": "example-release-1",
+  "ledger": [
+   {
+    "subject_ref": "example-c",
+    "target_id": "revenue",
+    "period_end": "2030-06-30"
+   },
+   {
+    "subject_ref": "example-a",
+    "target_id": "cash",
+    "period_end": "2030-06-30"
+   }
+  ],
+  "served": [
+   {
+    "subject_ref": "example-a",
+    "target_id": "cash",
+    "period_end": "2030-06-30"
+   }
+  ]
+ }
+}

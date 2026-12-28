@@ -1,0 +1,33 @@
+schema = 1
+
+[module]
+name = "fleet-ai"
+summary = "Offline commands for evidence, publishing, delivery and handover receipts."
+status = "pilot"
+owner = "repository-owner"
+custodian = "claude"
+languages = ["python"]
+platforms = ["any"]
+provenance = ["modules/fleet-ai/README.md", "modules/fleet-ai/docs/continuity.md",
+              "modules/fleet-ai/docs/handoff.md", "modules/fleet-ai/docs/release.md", "modules/fleet-ai/docs/context.md",
+              "modules/fleet-ai/docs/normalize.md", "modules/fleet-ai/docs/coverage.md",
+              "modules/fleet-ai/docs/reuse.md"]
+
+[[test.suite]]
+name = "commands"
+run = "python3 -B -W error::SyntaxWarning -m unittest discover -s tests"
+cwd = "."
+platform = "linux"
+offline = true
+ci = "gate"
+
+[[test.suite]]
+name = "commands-windows"
+run = "py -3 -B -W error::SyntaxWarning -m unittest discover -s tests"
+cwd = "."
+platform = "windows"
+offline = true
+ci = "report"
+
+[paths]
+team_check = "Optional. A private team-check file, for one compatibility test."

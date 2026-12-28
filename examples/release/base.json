@@ -1,0 +1,65 @@
+{
+  "release": "example-release-1",
+  "rows": [
+    {
+      "entity": "example-a",
+      "measure": "example_share",
+      "scope": null,
+      "period_start": "2030-01-01",
+      "period_end": "2030-06-30",
+      "value": "10.5",
+      "unit": "percent",
+      "currency": null,
+      "source_url": "https://example.org/report",
+      "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "locator": "table 1",
+      "licence": "Example Licence 1.0",
+      "credit": "Example Office"
+    },
+    {
+      "entity": "example-b",
+      "measure": "example_share",
+      "scope": null,
+      "period_start": "2030-01-01",
+      "period_end": "2030-06-30",
+      "value": "20",
+      "unit": "percent",
+      "currency": null,
+      "source_url": "https://example.org/report",
+      "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "locator": "table 1",
+      "licence": "Example Licence 1.0",
+      "credit": "Example Office"
+    },
+    {
+      "entity": "example-a",
+      "measure": "example_count",
+      "scope": null,
+      "period_start": "2030-01-01",
+      "period_end": "2030-06-30",
+      "value": "7",
+      "unit": "count",
+      "currency": null,
+      "source_url": "https://example.org/report",
+      "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "locator": "table 1",
+      "licence": "Example Licence 1.0",
+      "credit": "Example Office"
+    },
+    {
+      "entity": "example-b",
+      "measure": "example_count",
+      "scope": null,
+      "period_start": "2030-01-01",
+      "period_end": "2030-06-30",
+      "value": "9",
+      "unit": "count",
+      "currency": null,
+      "source_url": "https://example.org/report",
+      "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "locator": "table 1",
+      "licence": "Example Licence 1.0",
+      "credit": "Example Office"
+    }
+  ]
+}

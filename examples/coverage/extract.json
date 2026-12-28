@@ -1,0 +1,145 @@
+{
+ "generation": "example-gen-2",
+ "expected": [
+  {
+   "subject_ref": "example-a",
+   "target_id": "revenue",
+   "period_end": "2030-06-30",
+   "unit": "USD"
+  },
+  {
+   "subject_ref": "example-a",
+   "target_id": "staff",
+   "period_end": "2030-06-30",
+   "unit": "people"
+  },
+  {
+   "subject_ref": "example-a",
+   "target_id": "cash",
+   "period_end": "2030-06-30",
+   "unit": "USD"
+  },
+  {
+   "subject_ref": "example-b",
+   "target_id": "revenue",
+   "period_end": "2030-06-30",
+   "unit": "USD"
+  },
+  {
+   "subject_ref": "example-b",
+   "target_id": "staff",
+   "period_end": "2030-06-30",
+   "unit": "people"
+  },
+  {
+   "subject_ref": "example-b",
+   "target_id": "cash",
+   "period_end": "2030-06-30",
+   "unit": "USD"
+  },
+  {
+   "subject_ref": "example-c",
+   "target_id": "revenue",
+   "period_end": "2030-06-30",
+   "unit": "USD"
+  },
+  {
+   "subject_ref": "example-c",
+   "target_id": "staff",
+   "period_end": "2030-06-30",
+   "unit": "people"
+  },
+  {
+   "subject_ref": "example-c",
+   "target_id": "cash",
+   "period_end": "2030-06-30",
+   "unit": "USD"
+  },
+  {
+   "subject_ref": "example-b",
+   "target_id": "cash",
+   "period_end": null,
+   "unit": "USD"
+  }
+ ],
+ "refused": [
+  "ON_HOLD"
+ ],
+ "live": [
+  {
+   "subject_ref": "example-c",
+   "target_id": "revenue",
+   "period_end": "2030-06-30"
+  }
+ ],
+ "denominators": [
+  {
+   "target_id": "revenue",
+   "expected": 3,
+   "weight": 3
+  },
+  {
+   "target_id": "staff",
+   "expected": 3,
+   "weight": 1
+  },
+  {
+   "target_id": "cash",
+   "expected": 4,
+   "weight": 2
+  }
+ ],
+ "subjects": [
+  {
+   "subject_ref": "example-a",
+   "weight": 2
+  },
+  {
+   "subject_ref": "example-b",
+   "weight": 1
+  },
+  {
+   "subject_ref": "example-c",
+   "weight": 1
+  }
+ ],
+ "sources": [
+  {
+   "source_ref": "example-report",
+   "approved": true,
+   "ease": 2,
+   "subject_refs": [
+    "example-a",
+    "example-b",
+    "example-c"
+   ],
+   "target_ids": [
+    "revenue",
+    "staff",
+    "cash"
+   ]
+  },
+  {
+   "source_ref": "example-registry",
+   "approved": true,
+   "ease": 1,
+   "subject_refs": [
+    "example-a",
+    "example-b",
+    "example-c"
+   ],
+   "target_ids": [
+    "cash"
+   ]
+  }
+ ],
+ "claims": [
+  {
+   "owner": "example-team",
+   "state": "open",
+   "subject_ref": "example-c",
+   "target_id": "staff",
+   "period_end": "2030-06-30"
+  }
+ ]
+}

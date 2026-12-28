@@ -1,0 +1,23 @@
+{
+  "example": "Made up. It stands in for the host's published module guide, which was not available here.",
+  "modules": [
+    {
+      "module": "example-figures",
+      "target": "example-figures-rehearsal",
+      "route": "local-rehearsal",
+      "surfaces": [
+        "pages",
+        "shares",
+        "counts"
+      ]
+    },
+    {
+      "module": "example-maps",
+      "target": "example-maps-site",
+      "route": null,
+      "surfaces": [
+        "maps"
+      ]
+    }
+  ]
+}

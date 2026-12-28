@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "fleet-ai receipt v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "operation_id",
+    "input_digest",
+    "status",
+    "reason_codes",
+    "next_action",
+    "evidence_refs",
+    "delta",
+    "live_receipt"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "operation_id": {
+      "type": "string"
+    },
+    "input_digest": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "usable",
+        "blocked",
+        "error"
+      ]
+    },
+    "reason_codes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "next_action": {
+      "type": "string"
+    },
+    "evidence_refs": {
+      "type": "array"
+    },
+    "delta": {
+      "type": "object"
+    },
+    "live_receipt": {
+      "type": [
+        "object",
+        "null"
+      ]
+    }
+  },
+  "if": {
+    "properties": {
+      "status": {
+        "enum": [
+          "blocked",
+          "error"
+        ]
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "reason_codes": {
+        "minItems": 1
+      }
+    }
+  }
+}

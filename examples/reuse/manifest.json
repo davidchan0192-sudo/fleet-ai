@@ -1,0 +1,146 @@
+{
+ "schema_version": "1",
+ "source": "synthetic",
+ "owner": "Made-up Owner",
+ "need": {
+  "capabilities": [
+   "parse-dates",
+   "read-tables",
+   "draw-charts"
+  ],
+  "language": "python",
+  "platform": "linux"
+ },
+ "solutions": [
+  {
+   "id": "dates-upstream",
+   "capabilities": [
+    "parse-dates"
+   ],
+   "languages": [
+    "python"
+   ],
+   "platforms": [
+    "any"
+   ],
+   "local": null,
+   "upstream": {
+    "url": "https://code.example.invalid/made-up/dates.git",
+    "revision": "2222222222222222222222222222222222222222",
+    "file": "src/dates.py",
+    "sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+   },
+   "licence": {
+    "spdx": "MIT",
+    "evidence": "unknown"
+   },
+   "attribution": "Made-up Dates authors",
+   "use": "reference"
+  },
+  {
+   "id": "dates-local",
+   "capabilities": [
+    "parse-dates"
+   ],
+   "languages": [
+    "python"
+   ],
+   "platforms": [
+    "any"
+   ],
+   "local": {
+    "file": "dates.py",
+    "function": "parse_day",
+    "sha256": "62b06cf0b441e81bf055cc4c0cef511d2a17af3f47b87a6639d2ddc5a6ec32bb"
+   },
+   "upstream": {
+    "url": "https://code.example.invalid/made-up/dates",
+    "revision": "1111111111111111111111111111111111111111",
+    "file": "src/dates.py",
+    "sha256": "62b06cf0b441e81bf055cc4c0cef511d2a17af3f47b87a6639d2ddc5a6ec32bb"
+   },
+   "licence": {
+    "spdx": "MIT",
+    "evidence": {
+     "file": "dates.py",
+     "sha256": "62b06cf0b441e81bf055cc4c0cef511d2a17af3f47b87a6639d2ddc5a6ec32bb"
+    }
+   },
+   "attribution": "Made-up Dates authors",
+   "use": "as_is"
+  },
+  {
+   "id": "tables-local",
+   "capabilities": [
+    "read-tables"
+   ],
+   "languages": [
+    "python"
+   ],
+   "platforms": [
+    "any"
+   ],
+   "local": {
+    "file": "tables.py",
+    "function": "Table.rows",
+    "sha256": "10ecf7dc1b9006b535a7e28dcc34f34b5d864dd23419e72723191dfb96ffe0bb"
+   },
+   "upstream": null,
+   "licence": {
+    "spdx": "unknown",
+    "evidence": "unknown"
+   },
+   "attribution": "Made-up Owner",
+   "use": "own"
+  },
+  {
+   "id": "dates-old",
+   "capabilities": [
+    "parse-dates"
+   ],
+   "languages": [
+    "python"
+   ],
+   "platforms": [
+    "any"
+   ],
+   "local": {
+    "file": "old_dates.py",
+    "function": "parse_day",
+    "sha256": "4444444444444444444444444444444444444444444444444444444444444444"
+   },
+   "upstream": "unknown",
+   "licence": {
+    "spdx": "unknown",
+    "evidence": "unknown"
+   },
+   "attribution": "unknown",
+   "use": "unknown"
+  },
+  {
+   "id": "tables-shell",
+   "capabilities": [
+    "read-tables"
+   ],
+   "languages": [
+    "shell"
+   ],
+   "platforms": [
+    "any"
+   ],
+   "local": null,
+   "upstream": {
+    "url": "https://code.example.invalid/made-up/tables",
+    "revision": "main",
+    "file": "tables.sh",
+    "sha256": "unknown"
+   },
+   "licence": {
+    "spdx": "Apache-2.0",
+    "evidence": "unknown"
+   },
+   "attribution": "Made-up Tables authors",
+   "use": "reference"
+  }
+ ]
+}

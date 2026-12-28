@@ -1,0 +1,34 @@
+{
+ "generation": "example-gen-2",
+ "versions": {
+  "ledger": "made-up-ledger-1",
+  "index": "made-up-index-1",
+  "schema": "made-up-schema-1",
+  "mapping": "made-up-mapping-1"
+ },
+ "files": {
+  "extract": {
+   "name": "extract.json",
+   "sha256": "8c1b64ca388560684c2dc04e7cdaa2f416b81df0bae7a71bb228ea6d7cc253fc",
+   "bytes": 2322
+  },
+  "retained": {
+   "name": "retained.json",
+   "sha256": "6421587ec93835fc80257f721a7e3914788ac28e8a6a24cc4a0d5e103258189b",
+   "bytes": 4010
+  }
+ },
+ "counts": {
+  "expected": 10,
+  "refused": 1,
+  "live": 1,
+  "denominators": 3,
+  "subjects": 3,
+  "sources": 2,
+  "claims": 1,
+  "candidates": 6,
+  "reviews": 2,
+  "candidate_figures": 12
+ },
+ "keys_sha256": "b480ced0d77d32f1fc93b077bb5cc29f335418c7bbc296231ee5e0989f91ba8c"
+}

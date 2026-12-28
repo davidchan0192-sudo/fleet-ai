@@ -1,0 +1,16 @@
+{"seats": [
+  {"id": "coordinator", "kind": "coordinator", "pair": null},
+  {"id": "engineer-1", "kind": "engineer", "pair": "reviewer-1"},
+  {"id": "reviewer-1", "kind": "reviewer", "pair": "engineer-1"},
+  {"id": "engineer-2", "kind": "engineer", "pair": "reviewer-2"},
+  {"id": "reviewer-2", "kind": "reviewer", "pair": "engineer-2"},
+  {"id": "engineer-3", "kind": "engineer", "pair": "reviewer-3"},
+  {"id": "reviewer-3", "kind": "reviewer", "pair": "engineer-3"},
+  {"id": "engineer-4", "kind": "engineer", "pair": "reviewer-4"},
+  {"id": "reviewer-4", "kind": "reviewer", "pair": "engineer-4"},
+  {"id": "engineer-5", "kind": "engineer", "pair": "reviewer-5"},
+  {"id": "reviewer-5", "kind": "reviewer", "pair": "engineer-5"},
+  {"id": "engine", "kind": "specialist", "pair": "reviewer-1"},
+  {"id": "team-page", "kind": "specialist", "pair": null},
+  {"id": "filings", "kind": "specialist", "pair": null}
+]}

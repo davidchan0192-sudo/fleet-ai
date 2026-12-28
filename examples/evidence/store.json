@@ -1,0 +1,166 @@
+{
+ "cells": [
+  {
+   "id": "cell-01",
+   "document": "949a74a933fca794356b8580cfcc3982d15b53160f04cdaaf7ec7e80a10ccbda",
+   "report": "report-1",
+   "table": "t1",
+   "column": "this-year",
+   "missing": [
+    "source_url",
+    "licence",
+    "scope"
+   ]
+  },
+  {
+   "id": "cell-02",
+   "document": "949a74a933fca794356b8580cfcc3982d15b53160f04cdaaf7ec7e80a10ccbda",
+   "report": "report-1",
+   "table": "t1",
+   "column": "last-year",
+   "missing": [
+    "source_url",
+    "licence",
+    "scope"
+   ]
+  },
+  {
+   "id": "cell-03",
+   "document": "949a74a933fca794356b8580cfcc3982d15b53160f04cdaaf7ec7e80a10ccbda",
+   "report": "report-1",
+   "table": "t2",
+   "column": "this-year",
+   "missing": [
+    "source_url",
+    "licence"
+   ],
+   "stated": {
+    "scope": "group"
+   }
+  },
+  {
+   "id": "cell-04",
+   "document": "949a74a933fca794356b8580cfcc3982d15b53160f04cdaaf7ec7e80a10ccbda",
+   "report": "report-1",
+   "table": "t3",
+   "column": "this-year",
+   "missing": [
+    "source_url",
+    "licence"
+   ],
+   "stated": {
+    "scope": "standalone"
+   }
+  },
+  {
+   "id": "cell-05",
+   "document": "949a74a933fca794356b8580cfcc3982d15b53160f04cdaaf7ec7e80a10ccbda",
+   "report": "report-1",
+   "table": "t1",
+   "column": "this-year",
+   "missing": [
+    "source_url",
+    "licence",
+    "scope"
+   ],
+   "overrides": {
+    "licence": "a separate made-up licence"
+   }
+  },
+  {
+   "id": "cell-06",
+   "document": "949a74a933fca794356b8580cfcc3982d15b53160f04cdaaf7ec7e80a10ccbda",
+   "report": "report-1",
+   "table": "t1",
+   "column": "this-year",
+   "missing": [
+    "source_url",
+    "licence",
+    "scope"
+   ],
+   "reasons": [
+    "LABEL_UNCLEAR"
+   ]
+  },
+  {
+   "id": "cell-07",
+   "document": "98d296aaef76b5aa6156da778acb5cc9dd20e9c7f95b41d74fd92cf01cb98583",
+   "report": "report-1",
+   "table": "t1",
+   "column": "this-year",
+   "missing": [
+    "source_url",
+    "licence",
+    "scope"
+   ]
+  },
+  {
+   "id": "cell-08",
+   "document": "2cce70b00b27c03eb064fb9d2a739fe782b7366599456918c075d8eb12769814",
+   "report": "report-2",
+   "table": "t1",
+   "column": "this-year",
+   "missing": [
+    "source_url",
+    "licence"
+   ]
+  },
+  {
+   "id": "cell-09",
+   "document": "2cce70b00b27c03eb064fb9d2a739fe782b7366599456918c075d8eb12769814",
+   "report": "report-2",
+   "table": "t1",
+   "column": "this-year",
+   "missing": [
+    "source_url",
+    "licence"
+   ]
+  },
+  {
+   "id": "cell-10",
+   "document": "2cce70b00b27c03eb064fb9d2a739fe782b7366599456918c075d8eb12769814",
+   "report": "report-2",
+   "table": "t1",
+   "column": "this-year",
+   "missing": [
+    "source_url",
+    "licence",
+    "period"
+   ]
+  }
+ ],
+ "decisions": [
+  {
+   "id": "decision-1",
+   "document": "949a74a933fca794356b8580cfcc3982d15b53160f04cdaaf7ec7e80a10ccbda",
+   "table": null,
+   "state": "approved",
+   "facts": {
+    "source_url": {
+     "value": "https://reports.example/first.pdf",
+     "evidence": "page 2"
+    },
+    "issuer": {
+     "value": "Example Water Board",
+     "evidence": "page 2"
+    },
+    "licence": {
+     "value": "CC BY 4.0",
+     "evidence": "page 2"
+    }
+   }
+  },
+  {
+   "id": "decision-2",
+   "document": "949a74a933fca794356b8580cfcc3982d15b53160f04cdaaf7ec7e80a10ccbda",
+   "table": "t1",
+   "state": "approved",
+   "facts": {
+    "scope": {
+     "value": "group",
+     "evidence": "page 2"
+    }
+   }
+  }
+ ]
+}

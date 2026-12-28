@@ -1,0 +1,46 @@
+{
+  "example": "Made up. No such module, review or release exists.",
+  "module": "example-figures",
+  "target": "example-figures-rehearsal",
+  "route": "local-rehearsal",
+  "change": "Correct example-b's share from 20 to 21 and add example-c.",
+  "batch": "batch.jsonl",
+  "readers": "readers.json",
+  "base": "base.json",
+  "approval": {
+    "revision": "6958512c3cdcc3c601f8277d1353b8d1bf0841c231fd6468b7c5296016fbfdd6",
+    "verdict": "PASS",
+    "ref": "made-up-review-1"
+  },
+  "pre": "055bf0f23c7120439e5fbdb2a89f4e380ab79c7c9e3eb311e403fbfeb9ca72d7",
+  "post": "b8841b9c8265b79bb707858d1239b99491a435402c5edb8aae7e8f943b7bf4ed",
+  "affected": [
+    "pages",
+    "shares"
+  ],
+  "readback": [
+    {
+      "surface": "pages",
+      "where": {
+        "entity": "example-b",
+        "measure": "example_share"
+      },
+      "value": "21"
+    },
+    {
+      "surface": "shares",
+      "where": {
+        "entity": "example-b",
+        "measure": "example_share"
+      },
+      "value": "21"
+    },
+    {
+      "surface": "shares",
+      "where": {
+        "entity": "example-c"
+      },
+      "value": "30.6"
+    }
+  ]
+}
