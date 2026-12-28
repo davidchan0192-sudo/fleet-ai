@@ -23,6 +23,8 @@ take, and one held item for each reason. Every item lists its exact keys.
 
 `counts.expected_new` covers the whole queue, also what `--limit` hides, and equals the number of different keys offered.
 `counts.missing` splits every missing figure into offered, held and no candidate. Null keys are counted separately.
+An open claim that fits no expected figure protects none of them; often a name is spelled another way. Then the reason
+`CLAIM_MATCHES_NOTHING_EXPECTED` is there and `delta.unmatched.claims` names the claims.
 
 **A claim changes the queue.** The idempotency key stops the same claim from being made twice. It does not stop two
 different claims from overlapping when the queue was read at two moments. A claimer must record the keys as a claim and
@@ -74,7 +76,10 @@ Without `--out` the whole result is in the receipt. With `--out` it is compared 
   a new export needs a new generation name. Names have no order, so the command cannot tell that one is older than the last;
   that is decided by the generation you name.
 - A file that is not a whole result is `LAST_GOOD_DAMAGED` and is left for you to look at. A link or an input is refused.
-- `WRITE_UNCONFIRMED` means that the new file is in place but the disk did not confirm the rename. Run again.
+- `WRITE_UNCONFIRMED` means that the new file is in place but the disk did not confirm the rename. Run again with
+  `--apply`: that asks the disk again, and `already_there` then means confirmed. Without `--apply` nothing is confirmed.
+- `OUT_INVALID` means that `--out` cannot be used: no such folder, a folder that cannot be opened, or a name too long for
+  the system. The two small names need room as well.
 
 ## What is not known
 

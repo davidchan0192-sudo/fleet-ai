@@ -174,9 +174,21 @@ class Reference(unittest.TestCase):
         self.assertTrue(all(delta["counts"]["figures"].values()), delta["counts"])
         self.assertTrue(all(delta["counts"]["null_keys"].values()))
 
+    def take_the_sign(self, out, extract, retained):
+        """Remove what the queue has said since about claims that match nothing expected, after working it out here."""
+        whole = lambda rows: {tuple(r[n] for n in NAMES) for r in rows if None not in [r[n] for n in NAMES]}
+        expected, saved = whole(extract["expected"]), {c["id"]: whole(c["figures"]) for c in retained["candidates"]}
+        lost = [{n: v for n, v in c.items() if n not in ("owner", "state")} for c in extract["claims"] if c["state"] == "open" and (
+            c["candidate"] in saved and not saved[c["candidate"]] & expected if "candidate" in c
+            else not any(all(c.get(n, v) == v for n, v in zip(NAMES, key)) for key in expected))]
+        self.assertEqual("CLAIM_MATCHES_NOTHING_EXPECTED" in out["reason_codes"], bool(lost))
+        self.assertEqual(out["delta"].pop("unmatched", {"claims": []}), {"claims": sorted(lost, key=lambda c: json.dumps(c, sort_keys=True))})
+        out["reason_codes"] = [code for code in out["reason_codes"] if code != "CLAIM_MATCHES_NOTHING_EXPECTED"]
+        return bool(lost)
+
     def test_queue_receipts_are_those_of_the_reviewed_version(self):
         """The digest was made with candidate c7d09c22, before detached was added: 60 stores, some stale, some broken."""
-        seen = hashlib.sha256()
+        seen, signs = hashlib.sha256(), set()
         with tempfile.TemporaryDirectory() as folder:
             names = [str(pathlib.Path(folder, name)) for name in ("extract", "retained")]
             for seed in range(60):
@@ -191,9 +203,12 @@ class Reference(unittest.TestCase):
                                              generation="made-up-2" if seed % 7 else "other", limit=rng.choice([1, 5, 999]))
                 try:
                     out = coverage.run(args)
+                    if out["status"] == "usable":
+                        signs.add(self.take_the_sign(out, *bodies))
                 except contract.InputError as problem:
                     out = [problem.code, str(problem)]
                 seen.update(json.dumps(out).encode())
+        self.assertEqual(signs, {True, False})
         self.assertEqual(seen.hexdigest(), "01a998821613450155de80264988285da6ed4cdeed8bf682cbfbbd68b2001a48")
 
 

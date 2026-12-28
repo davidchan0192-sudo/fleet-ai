@@ -53,8 +53,8 @@ text stands once, under `delta.decisions`.
   and the cell is held, unless the decision says `at_date: true`, for a balance on one day.
   Then the printed period must be one written-out day equal to `end`, alone or after "at", "as at", "as of", "on", "balance at"
   or "position at", such as "At 30 June 2030" or "2030-06-30". Anything else is held, also "2030" and "6/7/2030", which could be
-  two days. A row or column label with a word for a stretch of time ("Due within one year", "2029-30") holds the cell too, until
-  a decision names that cell.
+  two days. A row or column label that states a stretch of time or another basis holds the cell too, until a decision names that
+  cell: "Due within one year", "2029-30", "Annualised", "52wk", "Pro rata", "Since July", "1 July to 30 June", "Q3FY30".
 - **Notation** says how numbers are printed, whether brackets mean negative, and what each mark means. Without it a dash or
   bracket is not read. A blank is never zero, and a mark never contains a digit. A printed number has at most 1,000 characters.
 
@@ -77,8 +77,13 @@ the input order; the others name it in `same_as`.
 ## Limits
 
 - Unknown licences and unit spellings are held on purpose, also genuine ones such as `employees`. Adding one is a reviewed code change, not a setting.
-- Row and column labels are free text, checked against a list of words (`DURATION`). A stretch of time worded in any other way
-  is missed there: with `at_date` such a cell is taken as a balance on the day the decision names.
+- Row and column labels are free text, checked against a list of wordings (`DURATION` and `STRETCH`). A stretch of time worded in
+  any other way is missed there: with `at_date` such a cell is taken as a balance on the day the decision names. Known to be
+  missed: "Interim", "Season", "Summer term", "Hourly", "Cumulative", "MAT", "PY", "YE June 2030", "S1 2030", "M9 2030", a bare
+  "29/30" or "Jul/Jun", "p.a." before another word, languages other than English, and one end of a stretch anywhere but at the
+  start of the label ("Revenue to 30 June 2030"; "Restricted until June 2032" is a balance).
+- The same words hold a cell when they are part of a name or a description: "Half-price sales", "Monthly donors", "Weeks Ltd",
+  "FY Holdings", "March-April Partnership". A decision naming the cell settles it.
 - Cells are compared within one named table. A cell with no table raises no doubt for the cells of a named table, nor they for it.
 - A wrong unit that nothing in the file contradicts is not caught. A wrong wide decision reaches every cell it covers.
 - `stated` is compared letter by letter, so `$000` and `$'000` differ and are held.

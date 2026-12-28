@@ -6,7 +6,6 @@ A command reads its own section of the settings file from args.settings, and the
 folder that relative paths start from is args.settings_dir.
 """
 import argparse
-import ast
 import importlib
 import json
 import sys
@@ -24,16 +23,21 @@ class Parser(argparse.ArgumentParser):
         raise contract.InputError("USAGE", f"{message} (see {self.prog} --help)")
 
 
+def files():
+    """Command names and their files, unopened."""
+    return {path.stem: path for path in sorted(COMMANDS.glob("*.py")) if not path.stem.startswith("_")}
+
+
 def commands():
-    """Command names and their first line of help, without importing them."""
+    """Command names and their first line of help, without importing them. Slow: it parses every file."""
+    import ast  # only the listing needs it
     found = {}
-    for path in sorted(COMMANDS.glob("*.py")):
-        if not path.stem.startswith("_"):
-            try:
-                text = ast.get_docstring(ast.parse(path.read_text("utf-8"))) or ""
-            except (SyntaxError, UnicodeDecodeError):
-                text = "(this file cannot be read)"
-            found[path.stem] = text.split("\n")[0]
+    for name, path in files().items():
+        try:
+            text = ast.get_docstring(ast.parse(path.read_text("utf-8"))) or ""
+        except (SyntaxError, UnicodeDecodeError):
+            text = "(this file cannot be read)"
+        found[name] = text.split("\n")[0]
     return found
 
 
@@ -59,13 +63,14 @@ def shared_options():
 
 def run(argv):
     shared, rest = shared_options().parse_known_args(argv)
-    known = commands()
+    named = rest and not rest[0].startswith("-")
+    known = dict.fromkeys(files(), "") if named else commands()  # only a line without a command can show the listing
     listing = "commands:\n" + "\n".join(f"  {n:<10} {t}" for n, t in known.items())
     top = Parser(prog="fleet-ai", parents=[shared_options()], allow_abbrev=False,
                  formatter_class=argparse.RawDescriptionHelpFormatter,
                  epilog=listing + "\n\nexit codes: 0 usable, 2 blocked, 1 error")
     top.add_argument("command", choices=known, metavar="command")
-    if not rest or rest[0].startswith("-"):
+    if not named:
         top.parse_args(rest)
     name = top.parse_args(rest[:1]).command
     module = importlib.import_module(f"fleet_ai.commands.{name}")

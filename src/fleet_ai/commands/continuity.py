@@ -802,12 +802,19 @@ def unblock(args):
 
 # ---- sends and releases
 
+def awaits(task, effects, operation):
+    """Whether the task's next action follows this operation: the latest send to the reviewer of the revision in review.
+    A send to another seat, or of another revision, never counts. effects are the task's own, oldest first."""
+    sends = [effect["operation_id"] for effect in effects
+             if (effect["kind"], effect["target"], effect["digest"]) == ("send", task["reviewer"], task["revision"])]
+    return task["state"] == "in_review" and not task["checkpoint_event"] and sends[-1:] == [operation]
+
+
 def in_review(db, task, operation=None):
     """The next action while the latest send of the revision in review stands, or None when the task has moved on.
     The send is the one named, or one about to be recorded."""
-    last = one(db, "SELECT operation_id FROM effect WHERE work_id = ? AND kind = 'send' AND target = ? AND digest = ? ORDER BY rowid DESC LIMIT 1",
-               task["work_id"], task["reviewer"], task["revision"])
-    if task["state"] == "in_review" and (operation is None or not task["checkpoint_event"] and last and last["operation_id"] == operation):
+    effects = every(db, "SELECT operation_id, kind, target, digest FROM effect WHERE work_id = ? ORDER BY rowid", task["work_id"])
+    if awaits(task, effects, operation) or operation is None and task["state"] == "in_review":
         return f"{task['reviewer']}: review this exact revision"
 
 

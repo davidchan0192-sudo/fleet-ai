@@ -45,8 +45,8 @@ see in one request: `WRONG_RECIPIENT`, `WRONG_SENDER`, `WRONG_SEAT`, a send repo
 - **Every event that moves the task names its prior event** too. A report on a send that ends no doubt may leave it unknown.
 - **A PASS belongs to one digest.** Asking again for a passed revision sends nothing. When it is also the current revision, nothing is
   recorded, so the next event follows the same prior.
-- **The next action** follows the latest send of the revision in review: send again after `expired`, otherwise review it. A task that has
-  passed, was checkpointed or is on a newer revision keeps its own.
+- **The next action** follows the latest send to the reviewer of the revision in review: send again after `expired`, otherwise review it.
+  A send to another seat never counts. A task that has passed, was checkpointed or is on a newer revision keeps its own.
 
 ### When a task stopped
 

@@ -311,6 +311,24 @@ class Replay(StoreCase):
             self.assertEqual((self.outcomes([event]), self.task()["next_action"]), ([("applied", None)], step), event["type"])
         self.assertEqual(self.task()["next"], review)
 
+    def test_a_send_to_another_seat_does_not_hide_the_send_to_the_reviewer(self):
+        """The other send is recorded directly through continuity; no event can say it."""
+        make, review, again = self.make, "reviewer-1: review this exact revision", "engineer-1: send this exact revision again"
+        for kind, step in (("expired", again), ("delivery_settled", review)):
+            for late in (False, True):  # the review send ends while the other one is there, or the other one ends after it
+                with self.subTest(kind=kind, late=late):
+                    self.fresh()
+                    self.outcomes(self.chain(make("review_requested"), make("transport_receipt")))
+                    self.yes("effect intend", operation="other", kind="send", target="reviewer-2", digest=R1)
+                    self.yes("effect record", operation="other", outcome="receipted", evidence="x")
+                    if kind == "delivery_settled":
+                        self.outcomes([make("held")])
+                    self.assertEqual(self.outcomes([make(kind, prior_event=self.task()["last_event"])]), [("applied", None)])
+                    self.assertEqual(self.task()["next_action"], step)
+                    if late:
+                        self.assertEqual(self.outcomes([make("expired", operation="other", prior_event=self.task()["last_event"])]), [("applied", None)])
+                        self.assertEqual(self.task()["next_action"], step)  # what became of the other send changes nothing
+
     def test_free_text_evidence_that_looks_like_a_mark(self):
         lane = {"work": "W-2", "seat": "engineer-2", "sender": "engineer-2", "recipient": "reviewer-2", "operation": "op-2"}
         sha, at = "0" * 64, "2030-01-01T10:00:00+00:00"

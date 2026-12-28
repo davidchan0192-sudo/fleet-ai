@@ -80,6 +80,30 @@ class Shell(unittest.TestCase):
         self.assertIn("A made-up command.", out.getvalue())
         self.assertIn("broken_command", out.getvalue())
 
+    def test_listing_text_for_every_kind_of_file(self):
+        for name, data in (("cookie", b'# -*- coding: latin-1 -*-\n"""Caf\xc3\xa9."""\n'), ("latin", b'"""Caf\xe9."""\n'),
+                           ("mark", b'\xef\xbb\xbf"""With a mark."""\n'), ("bare", b"x = 1\n"), ("_hidden", b'"""Hidden."""\n'),
+                           ("two", b'"""\n  First.\n  Second.\n"""\n')):
+            (self.folder / f"{name}.py").write_bytes(data)
+        broken = "(this file cannot be read)"
+        # a file that starts with a byte order mark has always been listed as unreadable
+        want = {"bare": "", "broken_command": broken, "cookie": "Caf\u00e9.", "latin": broken, "mark": broken,
+                "sample_command": "A made-up command.", "two": "First."}
+        self.assertEqual(list(cli.commands().items()), list(want.items()))
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), self.assertRaises(SystemExit):
+            cli.main(["--json", "--help"])
+        self.assertIn("commands:\n" + "\n".join(f"  {n:<10} {t}" for n, t in want.items()) + "\n\nexit codes:", out.getvalue())
+
+    def test_only_the_listing_reads_other_commands(self):
+        with mock.patch.object(cli, "commands", side_effect=AssertionError("read every command file")), \
+                mock.patch.object(Path, "read_text", side_effect=AssertionError("read a file")):
+            self.assertEqual(self.call("sample_command", "--json")[0], 0)
+            self.assertEqual(self.call("--json", "sample_command")[0], 0)
+            code, text = self.call("nope", "--json")
+        self.assertEqual((code, json.loads(text)["next_action"].replace("'", "")),  # newer Pythons quote less
+                         (1, "argument command: invalid choice: nope (choose from broken_command, sample_command) (see fleet-ai --help)"))
+
     def test_same_input_same_receipt(self):
         self.assertEqual(contract.digest({"a": 1, "b": 2}), contract.digest({"b": 2, "a": 1}))
         self.assertEqual(self.call("sample_command", "--json"), self.call("sample_command", "--json"))

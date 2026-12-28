@@ -38,6 +38,7 @@ refused before ranking. --out FILE --apply replaces FILE in one step, or leaves 
 """
 import collections
 import contextlib
+import hashlib
 import json
 import os
 import stat
@@ -302,6 +303,23 @@ def settled(value):
     return value
 
 
+def settled_digest(value):
+    """digest(settled(value)), one part at a time: copying the whole export at once would double the memory."""
+    whole = hashlib.sha256()
+
+    def add(value):
+        if isinstance(value, dict):
+            for n, name in enumerate(sorted(value)):
+                whole.update(f"{',' if n else '{'}{json.dumps(name)}:".encode())
+                add(value[name])
+            whole.update(b"}" if value else b"{}")
+        else:
+            whole.update(json.dumps(settled(value), sort_keys=True, separators=(",", ":"), allow_nan=False).encode())
+
+    add(value)
+    return whole.hexdigest()
+
+
 def matches(name, pinned, found):
     """One value of the manifest against what was read, or what the caller expects."""
     if pinned is None:
@@ -323,8 +341,15 @@ def open_input(path, what, code):
 
 
 def parse(raw, what):
+    """Read JSON, keeping one copy of each text: names and dates come back on almost every row."""
+    same = {}
+
+    def share(pairs):
+        return {name: same.setdefault(value, value) if isinstance(value, str) else value
+                for name, value in salvage._object(pairs).items()}
+
     try:
-        return json.loads(raw.decode("utf-8-sig"), object_pairs_hook=salvage._object)
+        return json.loads(raw.decode("utf-8-sig"), object_pairs_hook=share)
     except (ValueError, RecursionError):
         raise InputError("STORE_UNREADABLE", f"{what} is not readable JSON") from None
 
@@ -365,6 +390,7 @@ def check_export(args, seen):
         matches(f"{name.upper()}_SIZE", entry["bytes"], len(raw))
         matches(f"{name.upper()}_DIGEST", entry["sha256"], digest(raw))
         bodies[name] = parse(raw, f"the {name} file")
+        del raw                     # megabytes, and not needed again
     extract, retained = bodies["extract"], bodies["retained"]
     store, facts = load(extract, retained)
     matches("EXTRACT_GENERATION", extract["generation"], args.generation)
@@ -375,11 +401,11 @@ def check_export(args, seen):
             number(counts[name], f"manifest counts {name}", 0)
         matches(f"{name.upper()}_COUNT", counts.get(name), found)
     plain = lambda listed: [tuple(row[name] for name in KEY) for row in listed]     # tuples: settled leaves their order alone
-    keys = digest(settled({"expected": plain(extract["expected"]), "live": plain(extract["live"]),
-                           "candidates": {row["id"]: plain(row["figures"]) for row in retained["candidates"]}}))
+    keys = settled_digest({"expected": plain(extract["expected"]), "live": plain(extract["live"]),
+                           "candidates": {row["id"]: plain(row["figures"]) for row in retained["candidates"]}})
     matches("KEY_SET", manifest.get("keys_sha256"), keys)
     head = {"format": FORMAT, "generation": args.generation, "versions": {name: versions[name] for name in VERSIONS},
-            "input_sha256": digest(settled({**bodies, "versions": versions})), "keys_sha256": keys}
+            "input_sha256": settled_digest({**bodies, "versions": versions}), "keys_sha256": keys}
     return store, facts, paths, head
 
 
@@ -413,15 +439,20 @@ def beside(out):
 
 
 def check_out(out, inputs):
-    if not out.name or not out.parent.is_dir():
-        raise InputError("OUT_INVALID", "--out must name a file in a folder that exists")
-    for path in (out, *beside(out)):
-        if path.is_symlink() or path.is_file() and path.stat().st_nlink > 1:
-            raise Refused("OUT_IS_A_LINK", "Name a file of its own for the result.")
-        if path.exists() and not path.is_file():
-            raise Refused("OUT_NOT_A_FILE", "Name a file of its own for the result.")
-        if any(path.exists() and path.samefile(one) for one in inputs):
-            raise Refused("OUT_IS_AN_INPUT", "Name a file of its own for the result.")
+    try:
+        if not out.name or not out.parent.is_dir():
+            raise InputError("OUT_INVALID", "--out must name a file in a folder that exists")
+        for path in (out, *beside(out)):
+            with contextlib.suppress(FileNotFoundError):
+                path.lstat()                # fails where the checks below may only say "not there"
+            if path.is_symlink() or path.is_file() and path.stat().st_nlink > 1:
+                raise Refused("OUT_IS_A_LINK", "Name a file of its own for the result.")
+            if path.exists() and not path.is_file():
+                raise Refused("OUT_NOT_A_FILE", "Name a file of its own for the result.")
+            if any(path.exists() and path.samefile(one) for one in inputs):
+                raise Refused("OUT_IS_AN_INPUT", "Name a file of its own for the result.")
+    except OSError:                     # the system's own message carries the whole path, so it is not passed on
+        raise InputError("OUT_INVALID", "--out cannot be used: its name is too long, or its folder cannot be opened") from None
 
 
 def last_good(out, head):
@@ -482,7 +513,12 @@ def put(out, raw):
             with contextlib.suppress(OSError):
                 tidy()
         raise InputError("WRITE_FAILED", "the result could not be written; the last good one is unchanged") from None
-    if os.name != "nt":                 # the new name itself must reach the disk too
+    confirm(out)
+
+
+def confirm(out):
+    """Flush the folder: the new name itself must reach the disk too."""
+    if os.name != "nt":
         try:
             handle = os.open(out.parent, os.O_RDONLY)
             try:
@@ -504,6 +540,7 @@ def keep(out, raw, head, inputs, apply):
     try:
         check_out(out, inputs)          # again: only now can no other run change it
         if last_good(out, head) == raw:
+            confirm(out)                # the run that wrote it may have ended before the disk did
             return "already_there"
         put(out, raw)
         return "written"
@@ -566,6 +603,10 @@ def run(args):
                        delta={"based_on": {"generation": extract["generation"]}, "expected_generation": args.generation})
     delta = plan(store, facts, args.limit)
     codes, step = outcome(delta)
+    lost = unmatched(store, facts)["claims"]
+    if lost:
+        codes.append("CLAIM_MATCHES_NOTHING_EXPECTED")
+        delta["unmatched"] = {"claims": lost}
     return receipt("coverage", inputs, "usable", reason_codes=codes, next_action=step, delta=delta,
                    evidence_refs=[{"candidate": item["id"], "sha256": item["sha256"], "review_ref": item["review_ref"]}
                                   for item in delta["queue"] if item["state"] == "claimable" and item["review_ref"]])

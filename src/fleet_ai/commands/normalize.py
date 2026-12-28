@@ -77,7 +77,41 @@ DAYS = ("%Y-%m-%d", "%d %B %Y", "%d %b %Y", "%B %d, %Y", "%b %d, %Y", "%d/%m/%Y"
 DURATION = re.compile(r"\b((years?|periods?)(?![- ]end\b)|yearly|annual(ly)?|half|quarters?|quarterly|months?|monthly|mths?|mos?|weeks?|weekly"
                       r"|days?|daily|fiscal|fye|fy ?\d+|ytd|ttm|ltm|during|average|ended|ending|[hq][1-4]|[1-4][hq]\d*|\d+ ?m)\b"
                       r"|\b(19|20)\d\d ?([-/\u2010-\u2015]|to) ?\d\d(\d\d)?\b(?![-/])"
-                      r"|\b(19|20)\d\d\b.*\b(19|20)\d\d\b|\bfrom\b.*\bto\b", re.I)
+                      r"|\b(19|20)\d\d\b.*\b(19|20)\d\d\b", re.I)
+# More of them, tried on the label in small letters with single spaces. No rule may scan the label again from every
+# word: a long label must not take long.
+MONTH = r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?" \
+        r"|nov(?:ember)?|dec(?:ember)?)(?![a-z])\.?"
+NOT_A_NAME = "(?! ?[a-z&]|['\u2019]s)"                      # "May Group", "March & Sons" and "2030 prices" are no dates
+YEAR = r"(?:19|20)\d\d\b"
+NTH = r"\d\d?(?:st|nd|rd|th)?"
+SHORT = r"\d\d?[./]\d\d?[./](?:\d\d)?\d\d\b"                # 30/06/30
+DATE = rf"(?:(?:{NTH} )?{MONTH}(?: {NTH}\b)?(?:,? {YEAR}|{NOT_A_NAME})|{YEAR}{NOT_A_NAME}|{SHORT}|\d{{4}}-\d\d\b)"
+DASH = "[-\u2010-\u2015]"
+UNTIL = rf"(?: ?{DASH} ?| (?:to|through(?: to)?|thru|until|till) )(?:the )?"
+FROM_A_LETTER = "|".join((
+    # a stretch of time, or a figure that was scaled to one
+    r"annuali[sz](?:ed|ing|ation)\b", r"annum\b", r"(?:se|bi|tri|quadri)mesters?\b", r"fortnight(?:s|ly)?\b", r"decades?\b",
+    r"(?:bi|semi)(?:annual|month|week)(?:ly)?\b", r"(?:bi|tri|quadr|quinqu)enni(?:al|um)\b", r"half-?y(?:ea)?r(?:ly)?\b",
+    r"full-?y(?:ea)?r\b", r"since\b", r"(?<!up[- ])to[- ]date\b", r"(?:rolling|trailing) (?:\d+|three|six|nine|twelve)\b",
+    r"pro[- ]?rata\b", r"pro-?rated\b", r"run[- ]rate\b", r"per (?:hour|night)\b", r"act(?:ual)?/36[05]\b", r"yoy\b", r"qoq\b",
+    r"(?<![a-z]\.)p\.a\b(?!\. ?[a-z])", r"(?:(?<=%)|(?<=% ))p\.?a\b",              # not "S.p.A." or "P.A. Example Ltd"
+    # short forms: qtr 3, FYTD, L12M, H1FY30, FY'30, HY30
+    r"(?:yrs?|yrly)\b(?![- ]end\b)", r"wk(?:s|ly)?\b", r"mthly\b", r"qt(?:rs?|r?ly)\b", r"sem [12]\b", r"[fc]?ytd\d*\b", r"[qmi]td\d*\b",
+    r"[lnt]tm\d*\b", r"[lnt](?:3|6|9|12|18|24|36)m\b", r"[hq][1-4](?:[fc]y ?\d\d(?:\d\d)?|20\d\d)\b", r"fy\b(?![- ]end\b)",
+    r"fy ?['\u2019]?\d+[a-z]?\b", r"[ch]y ?['\u2019]?\d\d(?:\d\d)?\b", r"\Ahy\Z", rf"calendar {YEAR}",
+    # from one date to another, or one end of it where the label begins
+    rf"(?=[adfjmnos]){MONTH}[ ,\d'\u2019]{{0,10}}{UNTIL}(?:{NTH} )?{MONTH}",
+    rf"between (?:{NTH} )?{MONTH}[ ,\d]{{0,10}} and (?:{NTH} )?{MONTH}",
+    rf"\A(?:for|from|in|to|up to|until|till|through|thru|throughout|beginning|commencing|starting) (?:the )?{DATE}"))
+FROM_A_NUMBER = "|".join((
+    # 52wk, 6months, 90d, 3QFY30, 9M2030, 1HY30, 30/360
+    r"\d+ ?(?=[dmqwy])(?:yrs?\b(?![- ]end\b)|(?:wks?|qtrs?|years?|months?|mths?|mos?|weeks?|days?)\b)", r"(?:30|60|90|120|180|36[05])d\b",
+    r"5[23]w\b", r"(?:[1-4][hq]|(?:3|6|9|12)m)(?:[fc]y ?\d\d(?:\d\d)?|20\d\d)\b", r"(?:3|6|9|12)m\d\d\b", r"[12]hy ?\d*\b",
+    r"30/36[05]\b",
+    # 1-30 June, 01/07/29 - 30/06/30, '29/'30
+    rf"{NTH}(?:{DASH}| to ){NTH} {MONTH}{NOT_A_NAME}", SHORT + UNTIL + SHORT, rf"\d\d ?(?:/|{DASH}) ?['\u2019]\d\d\b"))
+STRETCH = re.compile(rf"\b(?:(?=[a-z])(?:{FROM_A_LETTER})|(?=\d)(?:{FROM_A_NUMBER}))|\A(?>.*?\bfrom\b).*\bto\b")
 MAX_LENGTH = 1000       # characters in one printed number
 
 
@@ -194,7 +228,7 @@ def judge(cell, decisions, measures, spans, hints):
                 reason = "MIXED"
         if name == "period" and fact and fact.get("at_date"):
             # A decision naming the cell has seen its row and column.
-            if fact["level"] != "cells" and any(DURATION.search(cell.get(k) or "") for k in ("row", "column")):
+            if fact["level"] != "cells" and any(names_a_stretch(cell.get(k) or "") for k in ("row", "column")):
                 reason = "STATES_A_DURATION"
         if name == "units" and fact and expected and fact["unit"] != expected:
             reason = "NOT_FOR_MEASURE"
@@ -320,6 +354,11 @@ def one_day(text):
         except ValueError:
             pass
     return found.pop() if len(found) == 1 else None
+
+
+def names_a_stretch(label):
+    """Whether a row or column label has a wording for more than one day."""
+    return bool(DURATION.search(label) or STRETCH.search(" ".join(label.lower().split())))
 
 
 def read(text, notation):

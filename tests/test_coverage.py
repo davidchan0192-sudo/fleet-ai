@@ -190,6 +190,17 @@ class Coverage(unittest.TestCase):
                 self.assertEqual("STORE_INVALID" if receipt["status"] == "error" else None, code, receipt["reason_codes"])
                 self.assertNotIn("INTERNAL_ERROR", receipt["reason_codes"])
 
+    def test_a_claim_that_matches_nothing_expected_is_named(self):
+        body = extract(fig(), fig("b"))
+        some = [cand("one", body, fig()), cand("odd", body, fig("Z"), sha="2")]
+        def ask(*claims, state="open"):
+            _, receipt = self.call({**body, "claims": [{"owner": "x", "state": state, **claim} for claim in claims]}, some)
+            return "CLAIM_MATCHES_NOTHING_EXPECTED" in receipt["reason_codes"], receipt["delta"].get("unmatched")
+        lost = [{"candidate": "odd"}, {"subject_ref": "B"}, {"subject_ref": "a", "target_id": "cash"}]
+        self.assertEqual(ask({"subject_ref": "b"}, {"candidate": "one"}, *lost[::-1]), (True, {"claims": lost}))
+        self.assertEqual(ask(*lost, state="closed"), (False, None))
+        self.assertEqual(ask({"subject_ref": "b"}, {"candidate": "one"}, {"candidate": "gone"}), (False, None))
+
     def test_limit_shows_less_and_counts_all(self):
         body = extract(*(fig(s) for s in "abd"))
         some = [cand(s, body, fig(s)) for s in "abd"] + [cand("old", body, fig(), generation="g1")]

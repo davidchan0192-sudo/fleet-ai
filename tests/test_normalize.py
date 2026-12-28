@@ -5,8 +5,10 @@ import importlib.util
 import io
 import json
 import random
+import re
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -43,6 +45,36 @@ def without(*names, **changed):
 def cell(name="c1", text="1,250", measure="m1", **more):
     return {"id": name, "document": A, "report": "r1", "table": "t1", "column": "2030", "measure": measure,
             "text": text, "review": {"status": "accepted", "ref": "made-up-review"}, **more}
+
+
+# Row and column labels. OTHER state another duration or basis than one day; ORDINARY do not.
+OTHER = tuple("""Annualised|Annualized revenue|Annualisation factor|Per annum|Interest, 5% p.a.|Yield % pa|Run-rate revenue|Pro rata
+Pro-rata amount|Prorated fee|Semester|Second semester 2030|Trimester|1st trimester|Fortnight|Fortnightly pay|Biannual|Semiannual total
+Bimonthly|Biweekly payroll|Biennium 2030|Triennial|Decade|52wk|52-wk|52 wks|52w|53-week|Wk 26|2 yrs|1 yr|3yr total|12mo|12mths|6months
+90d|365d|365 days|Actual/365|30/360 basis|HY|HY30|HY 2030|1HY30|H1|1H|H1FY30|1HFY30|2H2030|Q3|3Q|Q3FY30|3QFY30|Q32030|3rd qtr|Qtr 3|QTD
+MTD|YTD|YTD2030|FYTD|LTM|TTM|NTM|L12M|T12M|9M|9M30|9M2030|FY|FY'30|FY30A|CY2030|Calendar 2030|Halfyear|YoY change|Since July
+Sales since 1 July 2029|Since inception|Inception to date|Spend to date|Project-to-date|Rolling 12|Trailing twelve|1 July to 30 June 2030
+1 July - 30 June|July to June|Jan-Jun 2030|Jan.\u2013Jun.|Jul 29 - Jun 30|July 1 to June 30, 2030|January through June 2030
+Between July and December|1-30 June 2030|1 to 30 June|01/07/29 - 30/06/30|01.07.29 to 30.06.30|From July 2029|From 1 July|To 30 June 2030
+To June 2030|Until 30 June 2030|Up to June 2030|For 2030|In 2030|'29/'30|1\u00a0July to\u00a030\u00a0June|Six  months|MAT June 2030
+Interim|S1 2030|Revenue to 30 June 2030|Prior yr|PY|29/30|Season""".replace("\n", "|").split("|"))
+# Still taken for one day, as docs/normalize.md says.
+MISSED = {"MAT June 2030", "Interim", "S1 2030", "Revenue to 30 June 2030", "PY", "29/30", "Season"}
+ORDINARY = tuple("""Revenue|Quarry income|May Group Ltd|March Street property|August Example Fund|Loans from May Group Ltd|Gift to May & Co|June Smith Trust
+April Holdings Pty Ltd|5-7 March Street|For May & Co|Total assets|Net assets|Cash at bank|Loans to customers|Receivables from associates
+Term deposits|Long-term debt|Interim dividend payable|Rolling stock|Trailing commissions payable|Up-to-date licences|Up to 5 employees
+Up to 2000 employees|Cumulative preference shares|Accumulated losses|Lifetime expected credit losses|Season tickets|HY bonds|High yield bonds
+S.p.A. shares|Example S.p.A.|P.A. Example Ltd|H2O Example Ltd|H1N1 vaccine stock|Q235 steel|H125 helicopters|3D printers|2D scanners|100W lamps
+Prorogued claims|Rates and taxes|Ratio 1.5-2.5|Grade 1.5 to 2.5|1/2 to 3/4 inch pipe|Levels 1 to 3|Level 1-2 assets|In 2030 prices
+For 2030 claims|Brought forward from 30 June 2029|Restricted until 2032|Bonds due 2035|2030|June 2030|30 June 2030|At 30 June 2030
+Note 5 - 30 June 2030|2030-06-30|30/06/2030|30.06.2030|At year-end|Year end 2030|Yr end 2030|At FY end|Long Ltd|LTD facilities|Standard stock
+Std cost inventory|Weighted share count|Wtd avg shares|Matting and mats|Mom and baby units|Sincere Homes Ltd|Interest-bearing loans
+Employee entitlements|Dayton office|Weekender magazine stock|Monthaven land|Decadent Desserts Ltd|Hourly employees|Overnight deposits
+Cyprus branch|Cycle parking|Forward contracts|From customers|To related parties|In transit|Until sold|Through subsidiaries
+For sale|Starting balance|Beginning inventory|Marches and Junes Pty|Annuities payable|Semi-finished goods|Semiconductors
+Biological assets|Trimmed timber|Ytterbium|Pa Joe's Diner|Scope 1|Tier 2 capital|Class A units|Mayfair House
+Octagon Centre|Decking|Marketing stock|Junee depot|Novated leases|Janitorial supplies|Septic tanks""".replace("\n", "|").split("|"))
+# end of labels
 
 
 class Normalize(unittest.TestCase):
@@ -392,6 +424,30 @@ class Normalize(unittest.TestCase):
                 self.assertEqual(self.why(self.ask([cell(**label)], [whole, on(cells=["c1"])], code=None)), {}, text)
         for text in ("2030", "30 June 2030", "2030-06-30", "At year-end", "Year end 2030", "Loans to customers", "Total assets"):
             self.assertEqual(self.why(self.ask([cell(row=text, column=text)], [whole, on()], code=None)), {}, text)
+
+    def test_the_labelled_wordings_are_told_apart(self):
+        self.assertEqual({text for text in OTHER if not normalize.names_a_stretch(text)}, MISSED)
+        self.assertEqual([text for text in ORDINARY if normalize.names_a_stretch(text)], [])
+        whole = decision(facts=without("period"))
+        day = decision("d2", {"period": fact("At 30 June 2030", end="2030-06-30", at_date=True)}, table="t1", column="2030")
+        for text in ("Annualised", "52wk", "SINCE JULY", "1 July\u00a0to\n30 June 2030"):
+            self.assertEqual(self.why(self.ask([cell(row=text)], [whole, day], code=None)), {"c1": ["PERIOD_STATES_A_DURATION"]}, text)
+
+    def test_every_wording_seen_before_is_still_seen(self):
+        pick, words = random.Random(5), ["from", "to", "FROM", "year", "Year", "end", "ended", "2029", "2030", "30", "June", "May",
+                                         "9", "m", "Q3", "1H", "half", "x", "FY", "\u017fince", "week\u017f", "TO", "p.a."]
+        for _ in range(20000):
+            text = "".join(pick.choice(words) + pick.choice((" ", " ", "  ", "-", "\n", "\u00a0", "/", "\u2013", "", "_"))
+                           for _ in range(pick.randrange(1, 6)))
+            if normalize.DURATION.search(text) or re.search(r"\bfrom\b.*\bto\b", text, re.I):
+                self.assertTrue(normalize.names_a_stretch(text), repr(text))
+
+    def test_a_long_label_does_not_take_long(self):
+        for part in ("from ", "a ", "1 ", "1-", "may ", "up ", "y.t.", "'29", "between july ", "2030x ", "9"):
+            text = (part * 40000)[:40000]
+            start = time.process_time()
+            self.assertFalse(normalize.names_a_stretch(text), part)
+            self.assertLess(time.process_time() - start, 0.5, part)      # seconds; "from " once took about 2
 
     def test_a_bare_number_does_doubt_a_count_in_thousands(self):
         counts = decision(facts=without("currency", units=fact("number '000", unit="count", scale=1000)))

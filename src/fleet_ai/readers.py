@@ -20,6 +20,8 @@ from fleet_ai.contract import InputError, digest, receipt
 
 MARK = "fleet-ai-store.json"
 NAME = re.compile(r"[a-z0-9][a-z0-9-]{0,39}")
+SHA = re.compile(r"[0-9a-f]{64}")
+POINTER_LIMIT = 65536       # bytes; the ones this tool writes stay under one thousand
 
 
 def load_readers(path):
@@ -56,6 +58,7 @@ def put(path, raw):
     """All of the file or none of it."""
     path.parent.mkdir(parents=True, exist_ok=True)
     part = path.with_name(path.name + ".part")
+    part.unlink(missing_ok=True)        # what a crash left, or a link: the name goes, not what it points to
     part.write_bytes(raw)
     os.replace(part, path)
 
@@ -98,18 +101,46 @@ class Store:
     def folder_of(self, name):
         return self.folder / "readers" / f"reader-{name}"
 
-    def shown(self, name):
-        """What the reader shows, checked against its own file: None when it shows nothing yet."""
-        pointer = self.folder_of(name) / "current.json"
-        if not pointer.exists():
+    def pointer(self, name):
+        """What current.json says, or None when there is none. OSError or ValueError when it cannot be used."""
+        folder = self.folder_of(name)
+        path = folder / "current.json"
+        if folder.is_symlink() or folder.parent.is_symlink():
+            raise OSError("a link stands in place of the reader's folder")
+        if not path.exists():
             return None
-        now = json.loads(pointer.read_bytes())
-        file = self.folder_of(name) / now["file"]
-        now["intact"] = file.is_file() and digest(file.read_bytes()) == now["sha256"]
+        if path.is_symlink() or not path.is_file():
+            raise OSError("the pointer is not a file of its own")
+        with open(path, "rb") as file:
+            raw = file.read(POINTER_LIMIT + 1)
+        if len(raw) > POINTER_LIMIT:
+            raise ValueError("the pointer is too large to be one of this tool's")
+        try:
+            now = json.loads(raw)
+        except RecursionError:
+            raise ValueError("the pointer is nested too deeply") from None
+        if not isinstance(now, dict) or type(now.get("release")) is not int:
+            raise ValueError("the pointer names no release")
         return now
 
+    def shown(self, name):
+        """What the reader shows, checked against its own file: None when it shows nothing yet.
+        Only the name that show() gives such a file is opened. Any other name counts as damage."""
+        now = self.pointer(name)
+        if now is None:
+            return None
+        sha, now["intact"] = now.get("sha256"), False
+        if isinstance(sha, str) and SHA.fullmatch(sha) and now.get("file") == self.file_name(now["release"], sha):
+            file = self.folder_of(name) / now["file"]
+            now["intact"] = not file.is_symlink() and file.is_file() and digest(file.read_bytes()) == sha
+        return now
+
+    @staticmethod
+    def file_name(number, sha):
+        return f"{number:04d}-{sha[:16]}.json"
+
     def show(self, name, number, rules, raw):
-        file = f"{number:04d}-{digest(raw)[:16]}.json"
+        file = self.file_name(number, digest(raw))
         self.write(self.folder_of(name) / file, raw)
         self.write(self.folder_of(name) / "current.json",
                    encode({"release": number, "file": file, "sha256": digest(raw), "rules": rules}))

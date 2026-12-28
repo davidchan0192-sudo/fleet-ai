@@ -155,6 +155,25 @@ class Preview(unittest.TestCase):
         shown = {r["reader"]: r["now"] for r in json.loads(out.getvalue())["delta"]["readers"]}
         self.assertEqual(shown, {"pages": 2, "summary": 2, "stream": None})
 
+    def test_a_tampered_pointer_never_ends_the_run(self):
+        example, store = ROOT / "examples" / "publish", self.folder / "store"
+        line = ["publish", "rehearse", "--batch", str(example / "batch.jsonl"), "--live", str(example / "live.json"), "--json",
+                "--readers", str(example / "readers.json"), "--store", str(store), "--apply"]
+        foreign = self.folder / "foreign.json"
+        foreign.write_bytes(b"foreign")
+        pointer = store / "readers" / "reader-summary" / "current.json"
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(cli.main(line), 0)
+        good = pointer.read_bytes()
+        named = json.dumps({**json.loads(good), "file": str(foreign), "sha256": contract.digest(b"foreign")})
+        for text, state in ((named, "moved"), ("[" * 30000, "held"), ('{"release": NaN}', "held")):
+            pointer.write_text(text, encoding="utf-8")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):       # 2: the example has a refused row and nothing moved
+                self.assertEqual(cli.main(line), 0 if state == "moved" else 2)
+            self.assertEqual([r["state"] for r in json.loads(out.getvalue())["delta"]["readers"]], ["already_there", state, "held"])
+            self.assertEqual(pointer.read_bytes() == good, state == "moved")
+
     def test_through_the_shell_with_the_example(self):
         example = ROOT / "examples" / "publish"
         settings = self.folder / "settings.json"

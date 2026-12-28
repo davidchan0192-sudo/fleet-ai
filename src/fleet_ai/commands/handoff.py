@@ -237,9 +237,8 @@ def drive(store, event, task, history):
         outcome = {"transport_receipt": "receipted", "send_unknown": "unknown", "held": "held"}[kind]
         said = store_do(store, "effect record", work, **who, **send, **proof, outcome=outcome)
     elif kind in CLEARS:
-        # the next step changes only while this is the latest send of the revision now in review; otherwise it stays as it is
-        waiting = task["state"] == "in_review" and not task["checkpoint_event"] and task["revision"] == revision \
-            and task["effects"] and task["effects"][-1]["operation_id"] == event["operation"]
+        # the next step changes only while this is the send that the task waits for; otherwise it stays as it is
+        waiting = continuity.awaits(task, task["effects"], event["operation"])
         step = task["next_action"] if not waiting else f"{engineer}: send this exact revision again" if kind == "expired" \
             else f"{event['recipient']}: review this exact revision"
         said = store_do(store, "effect reconcile", work, **who, **send, **proof, **seat, next=step,

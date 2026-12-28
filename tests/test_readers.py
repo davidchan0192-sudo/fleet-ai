@@ -1,4 +1,5 @@
 import json
+import os
 import pathlib
 import sys
 import tempfile
@@ -17,6 +18,19 @@ def row(entity, value="1", measure="example_share", **more):
 
 
 PLAIN = [{"name": "pages"}, {"name": "coverage"}, {"name": "stream", "needs": ["locator"]}]
+
+
+OPENED, WATCH = [], []
+
+
+def _hear(event, args):
+    if WATCH and event == "open" and isinstance(args[0], (str, os.PathLike)):
+        WATCH.clear()               # resolving the name must not be heard itself
+        OPENED.append(os.path.realpath(args[0]))
+        WATCH.append(1)
+
+
+sys.addaudithook(_hear)
 
 
 class Readers(unittest.TestCase):
@@ -173,6 +187,121 @@ class Readers(unittest.TestCase):
         shown.write_bytes(b"{}")
         self.go([row("a", locator="page 2")])
         self.assertEqual(shown.read_bytes(), good)
+
+    def tampered(self, tamper):
+        """Start afresh, let tamper(pointer, outside) change the pages reader, run again: (its state, its reasons)."""
+        with tempfile.TemporaryDirectory() as folder:
+            self.folder = pathlib.Path(os.path.realpath(folder))
+            self.store, self.live, outside = self.folder / "store", self.folder / "live.json", self.folder / "outside"
+            self.live.write_text(json.dumps({"release": "example-1", "rows": []}), encoding="utf-8")
+            self.start()
+            good = self.files()
+            outside.mkdir()
+            (outside / "foreign.json").write_bytes(b"foreign")
+            tamper(self.store / "readers" / "reader-pages" / "current.json", outside)
+            before = {p: p.read_bytes() for p in outside.rglob("*") if p.is_file()}
+            OPENED.clear()
+            WATCH.append(1)
+            try:
+                out = self.go([row("a", locator="page 2")])
+            finally:
+                WATCH.clear()
+            mine = [str(self.store), *(str(self.folder / name) for name in ("live.json", "batch.jsonl", "readers.json"))]
+            self.assertTrue(OPENED)
+            self.assertEqual([p for p in OPENED if p.startswith(str(self.folder)) and not p.startswith(tuple(mine))], [])
+            self.assertEqual({p: p.read_bytes() for p in outside.rglob("*") if p.is_file()}, before)
+            first, *others = out["delta"]["readers"]
+            self.assertEqual([r["state"] for r in others], ["already_there"] * 2)
+            if first["state"] != "held":        # then it shows its own rows again, from a file of its own
+                self.assertEqual(first["state"], "moved")
+                self.assertEqual({name: self.files()[name] for name in good}, good)
+                self.assertFalse([name for name in good if (self.store / name).is_symlink()])
+            return first["state"], first["reasons"]
+
+    def test_a_pointer_to_anything_but_its_own_file_is_damage(self):
+        sha = contract.digest(b"foreign")
+
+        def names(file, sha=sha, **more):
+            def tamper(pointer, outside):
+                now = {**json.loads(pointer.read_text()), **more, "sha256": sha}
+                now["file"] = file(pointer, outside) if callable(file) else file
+                pointer.write_text(json.dumps(now), encoding="utf-8")
+            return tamper
+
+        def planted(name):
+            def tamper(pointer, outside):
+                (pointer.parent / name).write_bytes(b"foreign")
+                names(name)(pointer, outside)
+            return tamper
+
+        def linked(pointer, outside):
+            name = f"0002-{sha[:16]}.json"
+            (pointer.parent / name).symlink_to(outside / "foreign.json")
+            names(name)(pointer, outside)
+
+        def spelled(pointer, outside):          # the name agrees with the digest, but the digest is a path
+            (pointer.parent / "0002-").mkdir()
+            names("0002-/../../../../out.json", "/../../../../out")(pointer, outside)
+            (self.folder / "out.json").write_bytes(b"foreign")
+
+        def shown_link(pointer, outside):
+            shown = pointer.parent / json.loads(pointer.read_text())["file"]
+            shown.replace(outside / "copy.json")
+            shown.symlink_to(outside / "copy.json")
+
+        for name, tamper in {
+                "up": names("../../../outside/foreign.json"), "absolute": names(lambda _, outside: str(outside / "foreign.json")),
+                "missing": names("../../../outside/none.json"), "planted": planted("notes.json"),
+                "older release": planted(f"0001-{sha[:16]}.json"), "linked": linked, "shown file linked": shown_link,
+                "digest is a path": spelled, "number": names(7), "list": names(["x"]), "nul": names("a\0b"),
+                "empty": names(""), "long": names("a" * 9999), "digest a list": names("x", [1]), "digest null": names("x", None),
+                "negative release": names("x", release=-1)}.items():
+            with self.subTest(name):
+                self.assertEqual(self.tampered(tamper), ("moved", []))
+
+    def test_a_pointer_that_cannot_be_read_holds_only_its_reader(self):
+        good = {"release": 2, "file": "x", "sha256": "y", "rules": "z"}
+        texts = {repr(value): json.dumps(value) for value in (None, [], {}, "file", 3, [good])}
+        for value in ("2", True, 2.0, None, [2], float("nan")):
+            texts[f"release {value!r}"] = json.dumps({**good, "release": value})
+        deep = "[" * 30000 + "]" * 30000
+        texts.update({"deep": deep, "deep inside": '{"release": 2, "rules": %s}' % deep, "empty": "",
+                      "digits": '{"release": %s}' % ("9" * 5000)})
+        cases = {name: lambda pointer, _, text=text: pointer.write_text(text, encoding="utf-8") for name, text in texts.items()}
+
+        def linked(pointer, outside):
+            pointer.replace(outside / "copy.json")
+            pointer.symlink_to(outside / "copy.json")
+
+        def folder_linked(pointer, outside):
+            pointer.parent.replace(outside / "moved")
+            pointer.parent.symlink_to(outside / "moved")
+
+        def pipe(pointer, outside):             # reading one would wait for ever
+            pointer.unlink()
+            os.mkfifo(pointer)
+
+        cases.update({"huge": lambda pointer, _: pointer.write_bytes(pointer.read_bytes() + b" " * readers.POINTER_LIMIT),
+                      "linked": linked, "folder linked": folder_linked})
+        if hasattr(os, "mkfifo"):
+            cases["pipe"] = pipe
+        for name, tamper in cases.items():
+            with self.subTest(name):
+                self.assertEqual(self.tampered(tamper), ("held", ["READER_FILES_UNREADABLE"]))
+
+    def test_a_repair_never_writes_through_a_link(self):
+        def tamper(pointer, outside):
+            pointer.unlink()
+            pointer.symlink_to(outside / "none.json")
+            (pointer.parent / "current.json.part").symlink_to(outside / "foreign.json")
+        self.assertEqual(self.tampered(tamper), ("moved", []))
+
+    def test_a_linked_readers_folder_holds_every_reader(self):
+        self.start()
+        (self.store / "readers").replace(self.folder / "elsewhere")
+        (self.store / "readers").symlink_to(self.folder / "elsewhere")
+        out = self.go([row("a", locator="page 2")])
+        self.assertEqual({r["reasons"][0] for r in out["delta"]["readers"]}, {"READER_FILES_UNREADABLE"})
 
     def test_no_reader_goes_back(self):
         self.start()

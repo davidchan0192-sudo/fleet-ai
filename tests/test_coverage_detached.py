@@ -6,8 +6,10 @@ import os
 import pathlib
 import random
 import signal
+import stat
 import sys
 import tempfile
+import tracemalloc
 import types
 import unittest
 from unittest import mock
@@ -301,6 +303,58 @@ class Detached(unittest.TestCase):
         self.assertEqual(seen, {"WRITE_FAILED", "WRITE_UNCONFIRMED"})
         self.out.write_bytes(old)
         self.assertEqual(self.do("--out", str(self.out), "--apply", generation="g3")["delta"]["out"], "written")
+
+    @POSIX
+    def test_a_rerun_confirms_what_was_not_confirmed(self):
+        self.export()
+        real, state = os.fsync, {"broken": True, "folders": 0}
+        def fsync(handle):
+            if stat.S_ISDIR(os.fstat(handle).st_mode):
+                state["folders"] += 1
+                if state["broken"]:
+                    raise OSError(5, "made-up: not confirmed")
+            return real(handle)
+        with mock.patch.object(os, "fsync", fsync):
+            for _ in range(3):
+                self.assertEqual(self.invalid("--out", str(self.out), "--apply"), "WRITE_UNCONFIRMED")
+            state.update(broken=False, folders=0)
+            self.assertEqual((self.do("--out", str(self.out))["delta"]["out"], state["folders"]), ("already_there", 0))
+            self.assertEqual((self.write()["delta"]["out"], state["folders"]), ("already_there", 1))
+
+    @POSIX
+    def test_an_out_that_cannot_be_used_gives_no_path(self):
+        self.export()
+        shut = self.folder / "shut"
+        shut.mkdir()
+        shut.chmod(0o600)
+        self.addCleanup(shut.chmod, 0o700)
+        names = [self.out.with_name("n" * 250), self.out.with_name("n" * 300), self.folder / ("p" * 300) / "x.json"]
+        if os.geteuid():                # root may search every folder
+            names += [shut / "x.json", shut / "deeper" / "x.json"]
+        for out in names:
+            for more in ((), ("--apply",)):
+                with self.assertRaises(contract.InputError) as problem:
+                    self.do("--out", str(out), *more)
+                self.assertEqual(problem.exception.code, "OUT_INVALID")
+                self.assertNotIn(str(self.folder), str(problem.exception))
+        self.assertEqual(list(self.out.parent.iterdir()), [])
+
+    def test_the_digest_is_the_same_in_less_memory(self):
+        for value in ({}, [], None, {"b": [], "a": {}, "\u00e9\"": ["\u2028", None, 1, True]}, [{"b": 1, "a": [3, 1, 2]}, {"a": []}], {"k": [("b", None), ("a", "x")]}):
+            self.assertEqual(coverage.settled_digest(value), contract.digest(coverage.settled(value)))
+        body, saved = fixture(3, 30, 8, 6, 200, 40)
+        value = {"extract": body, "retained": saved}
+        self.assertEqual(coverage.settled_digest(value), contract.digest(coverage.settled(value)))
+        def peak(work):
+            tracemalloc.start()
+            try:
+                work()
+                return tracemalloc.get_traced_memory()[1]
+            finally:
+                tracemalloc.stop()
+        raw = json.dumps(value).encode()
+        self.assertLess(peak(lambda: coverage.settled_digest(value)), 0.9 * peak(lambda: contract.digest(coverage.settled(value))))
+        self.assertLess(peak(lambda: coverage.parse(raw, "it")), 0.8 * peak(lambda: json.loads(raw)))
 
     def child(self, work):
         """Run work in a forked process that never returns into the test runner."""
